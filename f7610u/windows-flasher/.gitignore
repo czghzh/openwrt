@@ -1,0 +1,7 @@
+*.o
+*.exe
+zx_recv
+embedded_payloads.h
+flasher-linux-cli
+support/
+.dist_stage/

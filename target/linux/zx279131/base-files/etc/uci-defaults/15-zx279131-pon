@@ -1,0 +1,16 @@
+#!/bin/sh
+
+uci -q get pon.line0 >/dev/null || exit 0
+
+mode=$(uci -q get pon.line0.mode)
+[ -n "$mode" ] || uci -q set pon.line0.mode='xgpon'
+
+equip=$(uci -q get pon.line0_omci.equipment_id)
+[ -n "$equip" ] || uci -q set pon.line0_omci.equipment_id='F7610U'
+
+omcc=$(uci -q get pon.line0_omci.omcc_version)
+[ -n "$omcc" ] || uci -q set pon.line0_omci.omcc_version='0xb0'
+
+uci -q commit pon
+
+exit 0
