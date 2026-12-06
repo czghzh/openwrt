@@ -1,0 +1,39 @@
+--- a/modules/luci-base/root/usr/share/rpcd/ucode/luci
++++ b/modules/luci-base/root/usr/share/rpcd/ucode/luci
+@@ -275,6 +275,7 @@
+ 				bonding:    access('/sys/module/bonding'),
+ 				mii_tool:   access('/usr/sbin/mii-tool'),
+ 				offloading: access('/sys/module/xt_FLOWOFFLOAD/refcnt') == true || access('/sys/module/nft_flow_offload/refcnt') == true,
++				fullcone:   access('/sys/module/xt_FULLCONENAT/refcnt') == true || access('/sys/module/nft_fullcone/refcnt') == true,
+ 				br2684ctl:  access('/usr/sbin/br2684ctl') == true,
+ 				swconfig:   access('/sbin/swconfig') == true,
+ 				zram:       access('/sys/class/zram-control') == true,
+--- a/applications/luci-app-firewall/htdocs/luci-static/resources/view/firewall/zones.js
++++ b/applications/luci-app-firewall/htdocs/luci-static/resources/view/firewall/zones.js
+@@ -55,6 +55,11 @@
+ 		};
+ 
+ 		o = s.option(form.Flag, 'drop_invalid', _('Drop invalid packets'));
++		if (L.hasSystemFeature('fullcone')) {
++			o = s.option(form.Flag, 'fullcone', _('Enable FullCone NAT'));
++			if (fw4)
++				o = s.option(form.Flag, 'fullcone6', _('Enable FullCone NAT6'));
++		}
+ 
+ 		let p = [
+ 			s.option(form.ListValue, 'input', _('Input', 'firewall input')),
+--- a/applications/luci-app-firewall/po/zh_Hans/firewall.po
++++ b/applications/luci-app-firewall/po/zh_Hans/firewall.po
+@@ -329,6 +329,12 @@
+ msgid "Enable SYN-flood protection"
+ msgstr "启用 SYN-flood 防御"
+ 
++msgid "Enable FullCone NAT"
++msgstr "启用 FullCone NAT"
++
++msgid "Enable FullCone NAT6"
++msgstr "启用 FullCone NAT6"
++
+ #: applications/luci-app-firewall/htdocs/luci-static/resources/view/firewall/forwards.js:346
+ #: applications/luci-app-firewall/htdocs/luci-static/resources/view/firewall/rules.js:465
+ #: applications/luci-app-firewall/htdocs/luci-static/resources/view/firewall/snats.js:339

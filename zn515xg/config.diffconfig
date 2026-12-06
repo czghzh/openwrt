@@ -22,3 +22,5 @@ CONFIG_KERNEL_XDP_SOCKETS=y
 CONFIG_PACKAGE_kmod-xdp-sockets-diag=m
 # CONFIG_KERNEL_BPF_STREAM_PARSER is not set
 # CONFIG_KERNEL_NETKIT is not set
+CONFIG_PACKAGE_dnsmasq=y
+# CONFIG_PACKAGE_dnsmasq-full is not set

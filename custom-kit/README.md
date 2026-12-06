@@ -4,7 +4,7 @@
 
 1. **BTF / BPF LSM 与 DAED（含 OpenClash / Nikki / TProxy）内核及模块支持**；
 2. **本机离线 `/www/kmods` 软件源自动构建与按需裁剪**（彻底消除自编译固件因内核 `vermagic` 不一致无法在线安装 `kmod-*` 的问题）；
-3. **`apk` 在线镜像源配置、自定义平台 `404` 屏蔽与 `dnsmasq-full` 防 DNS 死锁**；
+3. **`apk` 在线镜像源配置、自定义平台 `404` 屏蔽与默认官方 `dnsmasq` 配置**；
 4. **`apk` 仓库索引、软件包及第三方镜像源的完整签名/验签机制**。
 
 ---
@@ -17,7 +17,7 @@ custom-kit/
 ├── configs/
 │   ├── btf-daed.diffconfig                         # BTF / BPF LSM / DAED / 透明代理顶层 .config 片段
 │   ├── kernel-btf-lsm.config                       # Linux 6.x 内核级 BTF / LSM 参考配置片段
-│   └── apk-repos-and-dns.diffconfig                # PKU ImmortalWrt 源 + 内置 dnsmasq-full 片段
+│   └── apk-repos-and-dns.diffconfig                # PKU ImmortalWrt 源 + 默认官方 dnsmasq 片段
 ├── overlay/
 │   └── etc/
 │       ├── apk/keys/immortalwrt-snapshots.pem      # ImmortalWrt snapshots 官方公钥
@@ -122,7 +122,7 @@ OpenWrt 内核模块（`kmod-*.apk`）严格校验 **`kernel vermagic`**（版�
 
 ---
 
-## 三、`apk` 软件源配置与 `dnsmasq-full` 防死锁
+## 三、`apk` 软件源配置与默认 `dnsmasq` 说明
 
 ### 1. 国内高速镜像源替换（ImmortalWrt PKU 镜像）
 原版 OpenWrt 官方仅镜像正式版 `releases/`，国内镜像站（如北大 `mirrors.pku.edu.cn`）通常不提供 `openwrt/snapshots/` 会返回 `HTTP 404`；而 **ImmortalWrt `snapshots`** 在国内镜像站完整同步（见 [configs/apk-repos-and-dns.diffconfig](configs/apk-repos-and-dns.diffconfig)）：
@@ -136,15 +136,13 @@ CONFIG_VERSION_REPO="https://mirrors.pku.edu.cn/immortalwrt/snapshots"
 ### 2. 自定义目标平台如何屏蔽不存在的远端源 `404`
 如果某个新适配平台在远端镜像站并不存在 `targets/<board>/<subtarget>/packages` 与 `kmods/`，可在 [include/feeds.mk](../include/feeds.mk) 的 `FeedSourcesAppendAPK` / `FeedSourcesAppendOPKG` 中对该平台（`$(filter <你的BOARD>,$(BOARD))`）自动加上 `# ` 注释，避免 `apk update` 每次报告 `404`。此外，在 `.config` 中将未发布到公网的自定义 feed 设为 `CONFIG_FEED_<feed名>=m`（如 `CONFIG_FEED_pon_userspace=m`），也会自动注释掉该条远端源。
 
-### 3. 为什么必须默认内置 `dnsmasq-full`
-安装 `luci-app-openclash` 等代理插件时，它们会强制依赖 `dnsmasq-full`。如果固件出厂自带的是精简版 `dnsmasq`，`apk` 在线安装中途会先卸载 `dnsmasq` 再安装 `dnsmasq-full`——一旦此时因缺少 `libnetfilter-conntrack3` / `libnfnetlink0` 或网络波动中断，路由器 `127.0.0.1:53` 本地 DNS 会立即挂掉，导致后续所有域名解析失败，`apk` 报大面积 `I/O error`。
-
-因此必须在出厂配置中直接预设：
+### 3. 默认使用官方精简版 `dnsmasq`
+默认配置使用 OpenWrt 官方精简版 `dnsmasq`（见 [configs/apk-repos-and-dns.diffconfig](configs/apk-repos-and-dns.diffconfig)）：
 ```ini
-# CONFIG_PACKAGE_dnsmasq is not set
-CONFIG_PACKAGE_dnsmasq-full=y
+CONFIG_PACKAGE_dnsmasq=y
+# CONFIG_PACKAGE_dnsmasq-full is not set
 ```
-这样编进固件时就会自动连同 `libnetfilter-conntrack3`、`libnfnetlink0`、`libnettle8`、`nftables-json` 一起打入，从根源上消除 DNS 死锁。
+如后续需要安装强制依赖 `dnsmasq-full` 的代理插件（例如 `luci-app-openclash`），可在编译前手动将配置改为 `# CONFIG_PACKAGE_dnsmasq is not set` 与 `CONFIG_PACKAGE_dnsmasq-full=y`（避免在线替换时因依赖中断引起 `127.0.0.1:53` 解析异常）。
 
 ---
 
@@ -214,7 +212,7 @@ install -Dm644 public-key.pem /path/to/openwrt/files/etc/apk/keys/my-custom-repo
 cd /path/to/openwrt
 make menuconfig   # 或 cp 你的设备 diffconfig .config
 
-# 第二步：一键写入公钥与开机源脚本，并合并 BTF/DAED、PKU 源、dnsmasq-full 配置
+# 第二步：一键写入公钥与开机源脚本，并合并 BTF/DAED、PKU 源、官方 dnsmasq 配置
 ./custom-kit/scripts/install-overlay.sh --merge-config
 
 # （可选）若在 include/feeds.mk 需要屏蔽自定义平台在公网镜像不存在的源，按第三节修改对应 $(BOARD) 判断
