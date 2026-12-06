@@ -1,8 +1,0 @@
-backups/
-__pycache__/
-*.o
-*.elf
-*.bin
-bootweb.uImage
-ctl/zx_bootweb_ctl
-ctl/zx_bootweb_ctl_ponwrt
