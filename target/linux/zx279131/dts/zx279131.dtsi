@@ -246,6 +246,39 @@
 				snps,tx_de_emphasis_quirk;
 				snps,tx_de_emphasis = /bits/ 8 <1>;
 				tx-fifo-resize;
+				#address-cells = <1>;
+				#size-cells = <0>;
+
+				usb3_port1: port@1 {
+					reg = <1>;
+					#trigger-source-cells = <0>;
+				};
+			};
+		};
+
+		usb2: usb@16100000 {
+			compatible = "zte,zx279131-dwc2";
+			#address-cells = <2>;
+			#size-cells = <2>;
+			ranges;
+			clocks = <&topcrm 0x3c>, <&topcrm 0x3d>;
+			clock-names = "ahb", "apb";
+			status = "disabled";
+
+			dwc2@16100000 {
+				compatible = "zte,zx279131-dwc2-core", "snps,dwc2";
+				reg = <0x0 0x16100000 0x0 0x10000>;
+				interrupts = <GIC_SPI 46 IRQ_TYPE_LEVEL_HIGH>;
+				clocks = <&topcrm 0x3e>;
+				clock-names = "otg";
+				dr_mode = "host";
+				#address-cells = <1>;
+				#size-cells = <0>;
+
+				usb2_port1: port@1 {
+					reg = <1>;
+					#trigger-source-cells = <0>;
+				};
 			};
 		};
 	};

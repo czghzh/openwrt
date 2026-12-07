@@ -1,3 +1,9 @@
+ZX279131_USB_PACKAGES := \
+	block-mount usbutils \
+	kmod-usb3 kmod-usb-dwc3 kmod-usb-dwc2 kmod-usb-ledtrig-usbport \
+	kmod-usb-storage kmod-usb-storage-uas \
+	kmod-fs-ext4 kmod-fs-vfat kmod-fs-exfat ntfs-3g
+
 define Device/zte_f7610u
   $(call Device/FitImage)
   DEVICE_VENDOR := ZTE
@@ -9,8 +15,7 @@ define Device/zte_f7610u
   IMAGES := sysupgrade.bin factory-ubi.bin
   IMAGE/sysupgrade.bin := sysupgrade-tar | append-metadata
   IMAGE/factory-ubi.bin := append-ubi
-  DEVICE_PACKAGES += kmod-gpio-button-hotplug kmod-usb3 kmod-usb-dwc3 \
-	kmod-usb-storage kmod-usb-storage-uas kmod-usb-ledtrig-usbport \
+  DEVICE_PACKAGES += kmod-gpio-button-hotplug $(ZX279131_USB_PACKAGES) \
 	kmod-nft-bridge kmod-nf-conntrack-bridge iperf3 \
 	kmod-zx279131-xpon airoha-ponctl airoha-pond luci-app-pon \
 	htop
@@ -28,7 +33,7 @@ define Device/zte_f7610m0
   IMAGES := sysupgrade.bin factory-ubi.bin
   IMAGE/sysupgrade.bin := sysupgrade-tar | append-metadata
   IMAGE/factory-ubi.bin := append-ubi
-  DEVICE_PACKAGES += kmod-gpio-button-hotplug \
+  DEVICE_PACKAGES += kmod-gpio-button-hotplug $(ZX279131_USB_PACKAGES) \
 	kmod-nft-bridge kmod-nf-conntrack-bridge iperf3 \
 	kmod-zx279131-xpon airoha-ponctl airoha-pond luci-app-pon \
 	htop

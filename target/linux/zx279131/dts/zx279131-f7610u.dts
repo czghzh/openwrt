@@ -93,17 +93,22 @@
 			gpios = <&gpio0 73 GPIO_ACTIVE_LOW>;
 		};
 
-		led_usb: led-usb {
+		led_usb1: led-usb1 {
 			color = <LED_COLOR_ID_GREEN>;
 			function = LED_FUNCTION_USB;
-			gpios = <&gpio0 6 GPIO_ACTIVE_LOW>;
+			function-enumerator = <1>;
+			gpios = <&gpio0 9 GPIO_ACTIVE_LOW>;
+			linux,default-trigger = "usbport";
+			trigger-sources = <&usb3_port1>;
 		};
 
 		led_usb2: led-usb2 {
 			color = <LED_COLOR_ID_GREEN>;
 			function = LED_FUNCTION_USB;
 			function-enumerator = <2>;
-			gpios = <&gpio0 9 GPIO_ACTIVE_LOW>;
+			gpios = <&gpio0 6 GPIO_ACTIVE_LOW>;
+			linux,default-trigger = "usbport";
+			trigger-sources = <&usb2_port1>;
 		};
 	};
 
@@ -139,6 +144,10 @@
 };
 
 &usb3 {
+	status = "okay";
+};
+
+&usb2 {
 	status = "okay";
 };
 
