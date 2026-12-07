@@ -10,8 +10,13 @@ board_config_update
 # wifi-detect / mac80211.uc read this from /etc/board.json (wlan.defaults.country)
 # when generating /etc/config/wireless.
 case "$(board_name)" in
-znxt,zn504xg-d|znxt,zn515xg-d)
+znxt,zn504xg-d)
 	ucidef_set_country CN
+	;;
+znxt,zn515xg-d)
+	ucidef_set_country CN
+	ucidef_set_wireless 2g 'OpenWrt-2.4G' none
+	ucidef_set_wireless 5g 'OpenWrt-5G' none
 	;;
 esac
 
