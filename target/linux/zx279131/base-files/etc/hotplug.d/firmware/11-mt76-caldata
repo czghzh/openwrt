@@ -10,6 +10,7 @@ zte_paramtag_read_mac() {
 	local mtd_idx mnt mac
 
 	mtd_idx=$(find_mtd_index "parameter-tags")
+	[ -n "$mtd_idx" ] || mtd_idx=$(find_mtd_index "parameter_tags")
 	[ -n "$mtd_idx" ] || return 1
 
 	mnt=$(mktemp -d /tmp/ptag_fw.XXXXXX) || return 1
@@ -59,6 +60,7 @@ zte_paramtag_read_mac() {
 [ "$FIRMWARE" = "mediatek/mt7916_eeprom.bin" ] || exit 1
 
 case "$(board_name)" in
+zte,f7610m0|\
 zte,f7610u)
 	mtd_idx=$(find_mtd_index "wlan")
 	[ -n "$mtd_idx" ] || caldata_die "no wlan mtd partition found"

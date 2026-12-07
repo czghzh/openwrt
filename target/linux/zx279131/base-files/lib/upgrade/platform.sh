@@ -16,6 +16,7 @@ platform_do_upgrade() {
 	local board=$(board_name)
 
 	case "$board" in
+		zte,f7610m0|\
 		zte,f7610u)
 			nand_do_upgrade "$1"
 			;;

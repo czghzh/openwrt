@@ -10,6 +10,7 @@ board_config_update
 # wifi-detect / mac80211.uc read this from /etc/board.json (wlan.defaults.country)
 # when generating /etc/config/wireless.
 case "$(board_name)" in
+zte,f7610m0|\
 zte,f7610u)
 	ucidef_set_country CN
 	ucidef_set_wireless 2g 'OpenWrt-2.4G' none

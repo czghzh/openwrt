@@ -7,6 +7,7 @@
 zte_paramtag_read_mac() {
 	local mtd_idx mnt mac
 	mtd_idx=$(find_mtd_index "parameter-tags")
+	[ -n "$mtd_idx" ] || mtd_idx=$(find_mtd_index "parameter_tags")
 	[ -n "$mtd_idx" ] || return 1
 
 	mnt=$(mktemp -d /tmp/ptag.XXXXXX) || return 1
@@ -56,6 +57,7 @@ zte_paramtag_read_mac() {
 board_config_update
 
 case "$(board_name)" in
+zte,f7610m0|\
 zte,f7610u)
 	ucidef_set_interfaces_lan_wan "lan1 lan2 lan3 lan4" "pon0"
 	lan_mac=$(zte_paramtag_read_mac)
