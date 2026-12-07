@@ -19,13 +19,24 @@ set -e
 
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 P=${1:-$(cd "$SCRIPT_DIR/.." && pwd)}
+CFG="$P/.config"
+BOARD=""
+SUBTARGET=""
+if [ -f "$CFG" ]; then
+	BOARD=$(sed -n 's/^CONFIG_TARGET_BOARD="\([^"]*\)"/\1/p' "$CFG" | head -n 1)
+	SUBTARGET=$(sed -n 's/^CONFIG_TARGET_SUBTARGET="\([^"]*\)"/\1/p' "$CFG" | head -n 1)
+fi
+[ -n "$BOARD" ] || BOARD="airoha"
+[ -n "$SUBTARGET" ] || SUBTARGET="an7581"
+
 A=$P/staging_dir/host/bin/apk
-SRC=$P/bin/targets/airoha/an7581/packages
+SRC=$P/bin/targets/$BOARD/$SUBTARGET/packages
 OUT=$P/files/www/kmods
 SEC=$P/private-key.pem
 BUILTIN=$SCRIPT_DIR/kmods-builtin-ko.txt
 FILTER=$SCRIPT_DIR/kmod-filter.py
 OVERLAY=$SCRIPT_DIR/overlay
+ROOTFS=$(ls -d "$P"/build_dir/target-*/"root-$BOARD" 2>/dev/null | head -n 1 || true)
 
 [ -x "$A" ]   || { echo "找不到 apk 工具: $A" >&2; exit 1; }
 [ -f "$SEC" ] || { echo "找不到签名私钥: $SEC" >&2; exit 1; }
@@ -37,9 +48,11 @@ N=$(ls "$SRC"/kmod-*.apk 2>/dev/null | wc -l)
 
 PY=$(command -v python3 || echo /home/wen/.workbuddy/binaries/python/versions/3.13.12/bin/python3)
 
-echo "== 收集 kmod：源 $N 个 =="
-LIST=$("$PY" "$FILTER" --src "$SRC" --apk "$A" \
-	--builtin "$BUILTIN" --stats)
+echo "== 收集 ${BOARD}/${SUBTARGET} kmod：源 $N 个 =="
+set -- "$FILTER" --src "$SRC" --apk "$A" --stats
+[ -n "$ROOTFS" ] && set -- "$@" --rootfs "$ROOTFS"
+[ "$BOARD" = "airoha" ] && [ -f "$BUILTIN" ] && set -- "$@" --builtin "$BUILTIN"
+LIST=$("$PY" "$@")
 
 rm -rf "$OUT"
 mkdir -p "$OUT"
@@ -48,7 +61,17 @@ echo "$LIST" | while read -r f; do
 done
 
 KEPT=$(ls "$OUT"/*.apk 2>/dev/null | wc -l)
-echo "  收录 $KEPT 个（剔除 $((N - KEPT)) 个）"
+echo "  收录 kmod $KEPT 个（剔除 $((N - KEPT)) 个）"
+
+EXTRA=0
+for pat in 'kernel-*.apk' 'lib*.apk' 'mtd-*.apk' 'nand-utils-*.apk' 'ubi-utils-*.apk' 'uboot-envtools-*.apk'; do
+	for f in "$SRC"/$pat; do
+		[ -f "$f" ] || continue
+		cp "$f" "$OUT"/
+		EXTRA=$((EXTRA + 1))
+	done
+done
+echo "  额外收录目标运行库/工具包 $EXTRA 个"
 
 echo "== 生成并签名索引 =="
 cd "$OUT"

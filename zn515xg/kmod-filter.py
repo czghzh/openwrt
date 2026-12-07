@@ -50,7 +50,8 @@ DROP_RE = re.compile(r"""^(
 KEEP_RE = [
     # 平台与板载无线
     r"^airoha.*",
-    r"^mt76$", r"^mt76-connac-lib$", r"^mt7915e$", r"^mt7915-firmware$",
+    r"^zx279131.*",
+    r"^mt76$", r"^mt76-core$", r"^mt76-connac.*", r"^mt7915e$", r"^mt7915-firmware$",
     r"^mt7916-firmware$", r"^mt76-firmware$",
     r"^cfg80211$", r"^mac80211$", r"^compat$",
     # 流控 / QoS / BPF（DAED 的硬依赖）
@@ -62,7 +63,7 @@ KEEP_RE = [
     r"^(nf.*|nft.*|iptables.*|ipt-.*|ebtables.*|ebt-.*|ipset.*|xt-.*|arptables.*|netfilter.*)$",
     r"^(br-netfilter|ipt-core|ip6t.*)$",
     # 网络基础设施
-    r"^(mii|mdio.*|phy.*|netlink.*|diag|inet-diag|tcp-bbr|tcp-hybla|tcp-scalable|tcp-vegas|tcp-westwood|tcp-illinois|tcp-cubic)$",
+    r"^(mii|mdio.*|phy.*|netlink.*|diag|inet-diag|netlink-diag|packet-diag|unix-diag|tcp-bbr|tcp-hybla|tcp-scalable|tcp-vegas|tcp-westwood|tcp-illinois|tcp-cubic)$",
     # 存储与文件系统
     r"^(usb-storage.*|uas|scsi.*|sd-mod|sg|libsas|libata.*)$",
     r"^(fs-.*|nls-.*|loop|dm-.*|md|md-.*|raid.*|ubi.*|mtd.*|nand.*|mmc.*|mtk-sd)$",
@@ -73,7 +74,7 @@ KEEP_RE = [
     # 加密 / 压缩（wireguard、文件系统、DAED 都要）
     r"^(crypto-.*|af-alg|echainiv|seqiv|authenc|pcbc|xcb|chacha.*|poly1305|ghash|lzo.*|lz4|lz4hc|zstd|xz|zlib.*|xxhash|libchacha.*|libpoly1305|libblake2s|libcurve25519.*)$",
     # USB 总线与串口
-    r"^(usb|usbcore|usb-common|xhci.*|ehci.*|ohci.*|uhci.*|usb-serial.*|usb-net.*|usb-hid.*|hid.*|hid-generic|usbip.*)$",
+    r"^(usb|usbcore|usb-common|xhci.*|ehci.*|ohci.*|uhci.*|dwc2.*|dwc3.*|usb-serial.*|usb-net.*|usb-hid.*|hid.*|hid-generic|usbip.*)$",
     # 杂项
     r"^(kernel|kexec|random-trust|cpu.*|arm.*|firmware.*|dm-crypt|dm-mod|dm-integrity|dm-verity|nbd|zram|zsmalloc|cleancache|frontswap|ramoops|pstore.*|pktgen|openvswitch.*)$",
 ]
@@ -115,10 +116,26 @@ def dump(apk, path):
             "kos": sorted(set(kos)), "size": os.path.getsize(path)}
 
 
+def collect_rootfs_kos(rootfs_dir):
+    """扫描目标 rootfs/lib/modules 下已内置的 .ko 文件名。"""
+    kos = set()
+    if not rootfs_dir or not os.path.isdir(rootfs_dir):
+        return kos
+    mod_root = os.path.join(rootfs_dir, "lib", "modules")
+    if not os.path.isdir(mod_root):
+        return kos
+    for _, _, filenames in os.walk(mod_root):
+        for fn in filenames:
+            if fn.endswith((".ko", ".ko.xz", ".ko.zst", ".ko.gz")):
+                kos.add(re.sub(r"\.(xz|zst|gz)$", "", fn))
+    return kos
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", required=True, help="packages 目录")
     ap.add_argument("--apk", required=True, help="host apk 工具路径")
+    ap.add_argument("--rootfs", default="", help="目标 root-<board> 目录（自动收集内置 .ko）")
     ap.add_argument("--builtin", default="", help="板子固件内置 .ko 清单")
     ap.add_argument("--stats", action="store_true", help="只打印统计到 stderr")
     a = ap.parse_args()
@@ -131,9 +148,9 @@ def main():
     with ThreadPoolExecutor(max_workers=16) as ex:
         metas = [m for m in ex.map(lambda f: dump(a.apk, os.path.join(a.src, f)), files) if m]
 
-    builtin = set()
+    builtin = collect_rootfs_kos(a.rootfs)
     if a.builtin and os.path.exists(a.builtin):
-        builtin = {l.strip() for l in open(a.builtin) if l.strip()}
+        builtin |= {l.strip() for l in open(a.builtin) if l.strip()}
 
     byname = {m["name"]: m for m in metas}
     seed = set()
