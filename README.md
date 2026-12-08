@@ -4,7 +4,7 @@
 
 # OpenWrt for ZTE ZX279131 / ZX279132 / ZX279133
 
-**专为中兴微电子 ZX279131 / ZX279132 / ZX279133 系列 10G PON SoC 打造的 OpenWrt 移植仓库**
+**专为 ZTE ZX279131 / ZX279132 / ZX279133 系列 10G PON SoC 打造的 OpenWrt 移植仓库**
 
 [![Target](https://img.shields.io/badge/SoC-ZX279131%20%7C%20ZX279132%20%7C%20ZX279133-blue.svg)](#芯片平台支持矩阵)
 [![Arch](https://img.shields.io/badge/Arch-AArch64%20(Cortex--A53)-orange.svg)](#核心特性与驱动支持)
@@ -17,9 +17,9 @@
 
 ## 项目简介
 
-本仓库基于 **OpenWrt 主线** 与 **Linux 6.18** 内核，面向中兴 **ZX279131 / ZX279132 / ZX279133** 系列 ARM64 10G PON 光猫平台进行深度开源适配与持续维护。
+本仓库基于 **OpenWrt 主线** 与 **Linux 6.18** 内核，面向 **ZTE ZX279131 / ZX279132 / ZX279133** 系列 ARM64 10G PON 光猫平台进行深度开源适配与持续维护。
 
-与传统的魔改固件不同，本项目面向主线化设计，实现了完整的底层外设驱动、10G xPON 光模块与 OMCI 协议栈、PP 硬件流卸载加速、双路 PCIe 无线与 USB 存储支持，同时提供安全可靠的原厂分区保护及 BootWeb 引导切换机制，让中兴系列 10G 光猫能够作为高性能全功能 OpenWrt 路由器/光猫一体机稳定运行。
+与传统的魔改固件不同，本项目面向主线化设计，实现了完整的底层外设驱动、10G xPON 光模块与 OMCI 协议栈、PP 硬件流卸载加速、双路 PCIe 无线与 USB 存储支持，同时提供安全可靠的原厂分区保护及 BootWeb 引导切换机制，让 ZTE 系列 10G 光猫能够作为高性能全功能 OpenWrt 路由器/光猫一体机稳定运行。
 
 ---
 
