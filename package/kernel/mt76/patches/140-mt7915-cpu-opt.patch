@@ -279,7 +279,7 @@ diff -ruN a/tx.c b/tx.c
 +				wake_up(&dev->tx_wait);
 +		}
 +
-+#ifdef CONFIG_NET_MEDIATEK_SOC_WED
++#if IS_ENABLED(CONFIG_NET_MEDIATEK_SOC_WED) || IS_ENABLED(CONFIG_NET_AIROHA_SOC_WED)
 +		if (mtk_wed_device_active(&dev->mmio.wed) &&
 +		    tokens[i] >= dev->mmio.wed.wlan.token_start &&
 +		    --dev->wed_token_count == 0)
