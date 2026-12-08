@@ -145,30 +145,9 @@ make -j1 V=s
 - `kernel2`：OpenWrt 专属 UBI 分区，存放内核与根文件系统。
 
 
-### 引导切换工具（`zte-boot`）
-
-固件内置 `zte-boot`（封装自 `zx_bootweb_ctl`），可在 SSH 终端中随时查看或切换启动模式：
-
-```sh
-# 查看当前引导状态与 BootWeb 分区信息
-zte-boot status
-
-# 设置默认启动 OpenWrt
-zte-boot owrt
-
-# 切换到 BootWeb 模式（用于 Web 救砖/刷写固件）
-zte-boot bootweb
-
-# 更新 BootWeb 镜像并自动校验
-zte-boot update-bootweb <bootweb.uImage>
-```
-
----
-
 ## 相关仓库
 
-- **PON 内核驱动**：[czghzh/openwrt-pon-drivers](https://github.com/czghzh/openwrt-pon-drivers)
-- **PON 用户态与 LuCI 界面**：[czghzh/openwrt-pon-userspace](https://github.com/czghzh/openwrt-pon-userspace)
+https://github.com/czghzh/ZTE-BootWeb
 - **OpenWrt 上游项目**：[openwrt/openwrt](https://github.com/openwrt/openwrt)
 
 ---
