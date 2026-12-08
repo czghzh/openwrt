@@ -144,7 +144,6 @@ make -j1 V=s
 - `kernel1`：保留并只读保护。
 - `kernel2`：OpenWrt 专属 UBI 分区，存放内核与根文件系统。
 
-> ⚠️ **刷机前务必备份原厂闪存**，尤其是 `u-boot`、`parameter-tags` / `parameter_tags`、`wlan`、`usercfg` 等包含设备身份与射频校准数据的分区！
 
 ### 引导切换工具（`zte-boot`）
 
